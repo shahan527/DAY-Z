@@ -1,0 +1,3078 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Lighthouse Zombie Defense</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    user-select: none;
+}
+
+#game {
+    width: 100vw;
+    height: 100vh;
+
+    position: relative;
+
+    overflow: hidden;
+
+    cursor: crosshair;
+
+    background:
+        linear-gradient(
+            #07111f 0%,
+            #233a48 45%,
+            #172719 46%,
+            #070b08 100%
+        );
+}
+
+
+/* MOON */
+
+#moon {
+
+    position: absolute;
+
+    top: 8%;
+    right: 15%;
+
+    width: 100px;
+    height: 100px;
+
+    border-radius: 50%;
+
+    background: #e5eadc;
+
+    box-shadow:
+        0 0 45px rgba(255,255,255,.5);
+
+}
+
+
+/* GROUND */
+
+#ground {
+
+    position: absolute;
+
+    bottom: 0;
+
+    width: 100%;
+    height: 55%;
+
+    background:
+        repeating-linear-gradient(
+            15deg,
+            #17251b 0px,
+            #17251b 8px,
+            #101910 8px,
+            #101910 16px
+        );
+
+    transform:
+        perspective(600px)
+        rotateX(45deg);
+
+    transform-origin: bottom;
+
+    z-index: 1;
+
+}
+
+
+/* LIGHTHOUSE */
+
+#lighthouse {
+
+    position: absolute;
+
+    left: 50%;
+    top: 48%;
+
+    transform:
+        translate(-50%, -50%);
+
+    width: 120px;
+    height: 230px;
+
+    z-index: 10;
+
+}
+
+
+#lighthouseBody {
+
+    position: absolute;
+
+    bottom: 0;
+    left: 20px;
+
+    width: 80px;
+    height: 180px;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #ddd 0px,
+            #ddd 18px,
+            #b93636 18px,
+            #b93636 36px
+        );
+
+    clip-path:
+        polygon(
+            12% 0,
+            88% 0,
+            100% 100%,
+            0 100%
+        );
+
+    border: 4px solid #222;
+
+}
+
+
+#lighthouseTop {
+
+    position: absolute;
+
+    top: 20px;
+    left: 10px;
+
+    width: 100px;
+    height: 55px;
+
+    background: #222;
+
+    border-radius:
+        50% 50% 10px 10px;
+
+    border: 4px solid #111;
+
+    z-index: 2;
+
+}
+
+
+#light {
+
+    position: absolute;
+
+    top: 30px;
+    left: 32px;
+
+    width: 35px;
+    height: 35px;
+
+    border-radius: 50%;
+
+    background: #fff5a0;
+
+    box-shadow:
+        0 0 25px #fff5a0,
+        0 0 60px #fff5a0;
+
+}
+
+
+/* LIGHTHOUSE HEALTH */
+
+#lighthouseHealthBox {
+
+    position: absolute;
+
+    top: -40px;
+    left: 50%;
+
+    transform:
+        translateX(-50%);
+
+    width: 180px;
+    height: 22px;
+
+    background: #222;
+
+    border: 2px solid black;
+
+    z-index: 20;
+
+}
+
+
+#lighthouseHealthBar {
+
+    width: 100%;
+    height: 100%;
+
+    background: #36c95f;
+
+    transition:
+        width .2s;
+
+}
+
+
+/* HUD */
+
+#hud {
+
+    position: absolute;
+
+    top: 20px;
+    left: 25px;
+
+    color: white;
+
+    font-size: 22px;
+
+    line-height: 1.6;
+
+    z-index: 50;
+
+    text-shadow:
+        2px 2px 5px black;
+
+}
+
+
+/* BOSS WAVE MESSAGE */
+
+#bossMessage {
+
+    position: absolute;
+
+    top: 35%;
+
+    left: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    z-index: 95;
+
+    color: #ff2222;
+
+    font-size: 60px;
+
+    font-weight: bold;
+
+    text-align: center;
+
+    text-shadow:
+        0 0 10px black,
+        0 0 25px red;
+
+    display: none;
+
+    pointer-events: none;
+
+    animation:
+        bossMessageAnimation
+        2.5s ease-out forwards;
+
+}
+
+
+@keyframes bossMessageAnimation {
+
+    0% {
+        opacity: 0;
+        transform:
+            translate(-50%, -50%)
+            scale(.4);
+    }
+
+    20% {
+        opacity: 1;
+        transform:
+            translate(-50%, -50%)
+            scale(1.2);
+    }
+
+    70% {
+        opacity: 1;
+        transform:
+            translate(-50%, -50%)
+            scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform:
+            translate(-50%, -50%)
+            scale(1);
+    }
+
+}
+
+
+/* NORMAL ZOMBIE */
+
+.zombie {
+
+    position: absolute;
+
+    width: 90px;
+    height: 170px;
+
+    z-index: 20;
+
+}
+
+
+.zombieHead {
+
+    position: absolute;
+
+    top: 0;
+    left: 20px;
+
+    width: 50px;
+    height: 60px;
+
+    background: #71866c;
+
+    border-radius: 50%;
+
+    border: 3px solid #273326;
+
+}
+
+
+.zombieHead::before,
+.zombieHead::after {
+
+    content: "";
+
+    position: absolute;
+
+    top: 20px;
+
+    width: 9px;
+    height: 9px;
+
+    background: red;
+
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 8px red;
+
+}
+
+
+.zombieHead::before {
+    left: 12px;
+}
+
+
+.zombieHead::after {
+    right: 12px;
+}
+
+
+.zombieBody {
+
+    position: absolute;
+
+    top: 55px;
+    left: 10px;
+
+    width: 70px;
+    height: 95px;
+
+    background: #344836;
+
+    border-radius: 20px;
+
+    border: 3px solid #1d2a1d;
+
+}
+
+
+.zombieArm {
+
+    position: absolute;
+
+    top: 65px;
+
+    width: 20px;
+    height: 90px;
+
+    background: #71866c;
+
+    border-radius: 15px;
+
+}
+
+
+.zombieArm.left {
+
+    left: -8px;
+
+    transform:
+        rotate(25deg);
+
+}
+
+
+.zombieArm.right {
+
+    right: -8px;
+
+    transform:
+        rotate(-25deg);
+
+}
+
+
+/* ZOMBIE HEALTH */
+
+.zombieHealth {
+
+    position: absolute;
+
+    top: -15px;
+    left: 10px;
+
+    width: 70px;
+    height: 8px;
+
+    background: #222;
+
+    border: 1px solid black;
+
+}
+
+
+.zombieHealthInner {
+
+    width: 100%;
+    height: 100%;
+
+    background: red;
+
+}
+
+
+/* BOSS ZOMBIE */
+
+.boss {
+
+    width: 170px;
+    height: 270px;
+
+    z-index: 25;
+
+}
+
+
+.boss .zombieHead {
+
+    top: 0;
+    left: 35px;
+
+    width: 100px;
+    height: 105px;
+
+    background: #3f4745;
+
+    border: 7px solid #161919;
+
+    box-shadow:
+        0 0 15px #111;
+
+}
+
+
+.boss .zombieHead::before,
+.boss .zombieHead::after {
+
+    top: 38px;
+
+    width: 18px;
+    height: 18px;
+
+    background: #ff1111;
+
+    box-shadow:
+        0 0 15px red;
+
+}
+
+
+.boss .zombieHead::before {
+    left: 20px;
+}
+
+
+.boss .zombieHead::after {
+    right: 20px;
+}
+
+
+.boss .zombieBody {
+
+    top: 95px;
+    left: 15px;
+
+    width: 140px;
+    height: 155px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #555,
+            #222
+        );
+
+    border: 8px solid #111;
+
+    border-radius: 25px;
+
+    box-shadow:
+        inset 0 0 0 5px #777,
+        0 0 15px #111;
+
+}
+
+
+.boss .zombieArm {
+
+    top: 110px;
+
+    width: 38px;
+    height: 130px;
+
+    background: #3f4745;
+
+    border: 5px solid #161919;
+
+}
+
+
+.boss .zombieArm.left {
+
+    left: -25px;
+
+}
+
+
+.boss .zombieArm.right {
+
+    right: -25px;
+
+}
+
+
+/* BOSS HEALTH */
+
+.boss .zombieHealth {
+
+    top: -35px;
+    left: 5px;
+
+    width: 160px;
+    height: 18px;
+
+    border: 3px solid black;
+
+}
+
+
+.boss .zombieHealthInner {
+
+    background:
+        linear-gradient(
+            90deg,
+            #ff0000,
+            #ff7300
+        );
+
+}
+
+
+/* BOSS ARMOR */
+
+.boss::after {
+
+    content: "⚔";
+
+    position: absolute;
+
+    top: 95px;
+    left: 62px;
+
+    font-size: 55px;
+
+    color: #aaa;
+
+    text-shadow:
+        0 0 5px black;
+
+}
+
+
+/* ATTACKING */
+
+.attacking {
+
+    animation:
+        attack .4s infinite alternate;
+
+}
+
+
+@keyframes attack {
+
+    from {
+        transform:
+            translateX(-5px);
+    }
+
+    to {
+        transform:
+            translateX(5px);
+    }
+
+}
+
+
+/* DAMAGE FLASH */
+
+#damageFlash {
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        rgba(255,0,0,.4);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    z-index: 80;
+
+}
+
+
+/* MUZZLE FLASH */
+
+.muzzleFlash {
+
+    position: absolute;
+
+    width: 80px;
+    height: 80px;
+
+    transform:
+        translate(-50%, -50%);
+
+    pointer-events: none;
+
+    z-index: 90;
+
+    animation:
+        muzzle .12s ease-out forwards;
+
+}
+
+
+.muzzleFlash::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 10px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            white 0%,
+            #fff7a0 18%,
+            #ffbd3d 38%,
+            rgba(255,80,0,.5) 55%,
+            transparent 75%
+        );
+
+    filter:
+        blur(2px);
+
+}
+
+
+.muzzleFlash::after {
+
+    content: "";
+
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: 130px;
+    height: 18px;
+
+    transform:
+        translate(-50%, -50%)
+        rotate(var(--angle));
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #ffd45c,
+            white,
+            #ff8c00,
+            transparent
+        );
+
+    filter:
+        blur(3px);
+
+}
+
+
+@keyframes muzzle {
+
+    0% {
+
+        opacity: 1;
+
+        transform:
+            translate(-50%, -50%)
+            scale(.7);
+
+    }
+
+    100% {
+
+        opacity: 0;
+
+        transform:
+            translate(-50%, -50%)
+            scale(1.5);
+
+    }
+
+}
+
+
+/* CROSSHAIR */
+
+#crosshair {
+
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    width: 40px;
+    height: 40px;
+
+    z-index: 60;
+
+    pointer-events: none;
+
+}
+
+
+#crosshair::before,
+#crosshair::after {
+
+    content: "";
+
+    position: absolute;
+
+    background: white;
+
+    box-shadow:
+        0 0 5px black;
+
+}
+
+
+#crosshair::before {
+
+    width: 40px;
+    height: 2px;
+
+    top: 19px;
+
+}
+
+
+#crosshair::after {
+
+    width: 2px;
+    height: 40px;
+
+    left: 19px;
+
+}
+
+
+/* BURST BUTTON */
+
+#burstButton {
+
+    position: absolute;
+
+    bottom: 25px;
+    right: 25px;
+
+    z-index: 100;
+
+    padding: 14px 22px;
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+    color: white;
+
+    background: #8b1e1e;
+
+    border: 2px solid #ffb347;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 0 15px rgba(255,100,0,.5);
+
+}
+
+
+#burstButton:disabled {
+
+    background: #333;
+
+    color: #888;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+
+}
+
+
+/* SCREENS */
+
+#startScreen,
+#gameOverScreen {
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        rgba(0,0,0,.85);
+
+    z-index: 100;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    color: white;
+
+    text-align: center;
+
+}
+
+
+#gameOverScreen {
+
+    display: none;
+
+}
+
+
+h1 {
+
+    font-size: 48px;
+
+}
+
+
+button {
+
+    padding:
+        15px 35px;
+
+    font-size: 20px;
+
+    cursor: pointer;
+
+    border: none;
+
+    border-radius: 8px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="game">
+
+```
+<div id="moon"></div>
+
+
+<div id="ground"></div>
+
+
+<div id="lighthouse">
+
+
+    <div id="lighthouseHealthBox">
+
+
+        <div id="lighthouseHealthBar"></div>
+
+
+    </div>
+
+
+    <div id="lighthouseTop">
+
+
+        <div id="light"></div>
+
+
+    </div>
+
+
+    <div id="lighthouseBody"></div>
+
+
+</div>
+
+
+<div id="hud">
+
+
+    🗼 Lighthouse:
+    <span id="health">
+        100
+    </span>%
+
+
+    <br>
+
+
+    🎯 Score:
+    <span id="score">
+        0
+    </span>
+
+
+    <br>
+
+
+    🌊 Wave:
+    <span id="wave">
+        1
+    </span>
+
+
+    <br>
+
+
+    🧟 Zombies:
+    <span id="zombiesLeft">
+        0
+    </span>
+
+
+</div>
+
+
+<div id="bossMessage">
+
+    ⚠️ BOSS WAVE ⚠️
+
+    <br>
+
+    🛡️ GIANT ARMORED ZOMBIE 🛡️
+
+</div>
+
+
+<button
+    id="burstButton"
+    onclick="activateBurst()"
+>
+
+    🔥 BURST FIRE
+
+</button>
+
+
+<div id="damageFlash"></div>
+
+
+<div id="crosshair"></div>
+
+
+<div id="startScreen">
+
+
+    <h1>
+        🧟 LIGHTHOUSE DEFENSE
+    </h1>
+
+
+    <p>
+        Shoot the zombies before they destroy the lighthouse!
+    </p>
+
+
+    <button
+        onclick="startGame()"
+    >
+
+        START GAME
+
+    </button>
+
+
+</div>
+
+
+<div id="gameOverScreen">
+
+
+    <h1>
+        💀 LIGHTHOUSE DESTROYED
+    </h1>
+
+
+    <p>
+
+        Score:
+        <span id="finalScore">
+            0
+        </span>
+
+    </p>
+
+
+    <button
+        onclick="restartGame()"
+    >
+
+        PLAY AGAIN
+
+    </button>
+
+
+</div>
+```
+
+</div>
+
+<script>
+
+
+/* GAME VARIABLES */
+
+let gameRunning =
+    false;
+
+
+let lighthouseHealth =
+    100;
+
+
+let score =
+    0;
+
+
+let wave =
+    1;
+
+
+let zombiesLeft =
+    0;
+
+
+let zombieSpeed =
+    0.5;
+
+
+let zombieHealth =
+    100;
+
+
+let bossAlive =
+    false;
+
+
+/* AIM */
+
+let aimX =
+    window.innerWidth
+    /
+    2;
+
+
+let aimY =
+    window.innerHeight
+    /
+    2;
+
+
+/* BURST */
+
+let burstActive =
+    false;
+
+
+let burstTimeLeft =
+    0;
+
+
+let burstCooldown =
+    false;
+
+
+let burstCooldownTime =
+    0;
+
+
+let burstInterval =
+    null;
+
+
+/* AUDIO */
+
+let audioContext =
+    null;
+
+
+/* MOUSE AIM */
+
+document
+    .addEventListener(
+        "mousemove",
+        function(event) {
+
+            aimX =
+                event.clientX;
+
+            aimY =
+                event.clientY;
+
+        }
+    );
+
+
+/* START GAME */
+
+function startGame() {
+
+
+    document
+        .getElementById(
+            "startScreen"
+        )
+        .style.display =
+        "none";
+
+
+    lighthouseHealth =
+        100;
+
+
+    score =
+        0;
+
+
+    wave =
+        1;
+
+
+    zombieSpeed =
+        0.5;
+
+
+    zombieHealth =
+        100;
+
+
+    bossAlive =
+        false;
+
+
+    gameRunning =
+        true;
+
+
+    burstActive =
+        false;
+
+
+    burstCooldown =
+        false;
+
+
+    clearInterval(
+        burstInterval
+    );
+
+
+    burstInterval =
+        null;
+
+
+    const burstButton =
+        document
+            .getElementById(
+                "burstButton"
+            );
+
+
+    burstButton.disabled =
+        false;
+
+
+    burstButton.textContent =
+        "🔥 BURST FIRE";
+
+
+    document
+        .querySelectorAll(
+            ".zombie"
+        )
+        .forEach(
+            zombie =>
+                zombie.remove()
+        );
+
+
+    updateHUD();
+
+
+    startWave();
+
+}
+
+
+/* RESTART */
+
+function restartGame() {
+
+
+    document
+        .getElementById(
+            "gameOverScreen"
+        )
+        .style.display =
+        "none";
+
+
+    startGame();
+
+}
+
+
+/* GUNSHOT SOUND */
+
+function playGunshot() {
+
+
+    if (
+        !audioContext
+    ) {
+
+
+        audioContext =
+            new (
+                window.AudioContext
+                ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+
+    if (
+        audioContext.state
+        ===
+        "suspended"
+    ) {
+
+        audioContext.resume();
+
+    }
+
+
+    const now =
+        audioContext.currentTime;
+
+
+    const bufferSize =
+        audioContext.sampleRate
+        *
+        0.25;
+
+
+    const buffer =
+        audioContext.createBuffer(
+            1,
+            bufferSize,
+            audioContext.sampleRate
+        );
+
+
+    const data =
+        buffer.getChannelData(
+            0
+        );
+
+
+    for (
+        let i = 0;
+        i < bufferSize;
+        i++
+    ) {
+
+        data[i] =
+            Math.random()
+            *
+            2
+            -
+            1;
+
+    }
+
+
+    const noise =
+        audioContext
+            .createBufferSource();
+
+
+    noise.buffer =
+        buffer;
+
+
+    const filter =
+        audioContext
+            .createBiquadFilter();
+
+
+    filter.type =
+        "highpass";
+
+
+    filter.frequency.value =
+        900;
+
+
+    const gain =
+        audioContext
+            .createGain();
+
+
+    gain.gain.setValueAtTime(
+        0.8,
+        now
+    );
+
+
+    gain.gain
+        .exponentialRampToValueAtTime(
+            0.01,
+            now + 0.12
+        );
+
+
+    noise.connect(
+        filter
+    );
+
+
+    filter.connect(
+        gain
+    );
+
+
+    gain.connect(
+        audioContext.destination
+    );
+
+
+    noise.start(
+        now
+    );
+
+
+    noise.stop(
+        now + 0.15
+    );
+
+
+    const boom =
+        audioContext
+            .createOscillator();
+
+
+    const boomGain =
+        audioContext
+            .createGain();
+
+
+    boom.type =
+        "sine";
+
+
+    boom.frequency.setValueAtTime(
+        110,
+        now
+    );
+
+
+    boom.frequency
+        .exponentialRampToValueAtTime(
+            45,
+            now + 0.18
+        );
+
+
+    boomGain.gain.setValueAtTime(
+        0.7,
+        now
+    );
+
+
+    boomGain.gain
+        .exponentialRampToValueAtTime(
+            0.01,
+            now + 0.2
+        );
+
+
+    boom.connect(
+        boomGain
+    );
+
+
+    boomGain.connect(
+        audioContext.destination
+    );
+
+
+    boom.start(
+        now
+    );
+
+
+    boom.stop(
+        now + 0.22
+    );
+
+}
+
+
+/* MUZZLE FLASH */
+
+function createMuzzleFlash(
+    x,
+    y
+) {
+
+
+    const muzzle =
+        document
+            .createElement(
+                "div"
+            );
+
+
+    muzzle.className =
+        "muzzleFlash";
+
+
+    muzzle.style.left =
+        x
+        +
+        "px";
+
+
+    muzzle.style.top =
+        y
+        +
+        "px";
+
+
+    const angle =
+        Math.random()
+        *
+        360;
+
+
+    muzzle.style.setProperty(
+        "--angle",
+        angle
+        +
+        "deg"
+    );
+
+
+    document
+        .getElementById(
+            "game"
+        )
+        .appendChild(
+            muzzle
+        );
+
+
+    setTimeout(
+        function() {
+
+            muzzle.remove();
+
+        },
+        150
+    );
+
+}
+
+
+/* START WAVE */
+
+function startWave() {
+
+
+    if (
+        !gameRunning
+    ) {
+
+        return;
+
+    }
+
+
+    /*
+    EVERY FIFTH WAVE IS A BOSS WAVE
+    */
+
+    if (
+        wave
+        %
+        5
+        ===
+        0
+    ) {
+
+
+        startBossWave();
+
+
+        return;
+
+    }
+
+
+    bossAlive =
+        false;
+
+
+    const amount =
+        3
+        +
+        wave
+        *
+        2;
+
+
+    zombiesLeft =
+        amount;
+
+
+    zombieSpeed =
+        0.5
+        +
+        (
+            wave
+            -
+            1
+        )
+        *
+        0.15;
+
+
+    zombieHealth =
+        100;
+
+
+    updateHUD();
+
+
+    for (
+        let i = 0;
+        i < amount;
+        i++
+    ) {
+
+
+        setTimeout(
+            spawnZombie,
+            i * 650
+        );
+
+    }
+
+}
+
+
+/* BOSS WAVE */
+
+function startBossWave() {
+
+
+    bossAlive =
+        true;
+
+
+    zombiesLeft =
+        1;
+
+
+    zombieSpeed =
+        0.35;
+
+
+    zombieHealth =
+        1000;
+
+
+    updateHUD();
+
+
+    const message =
+        document
+            .getElementById(
+                "bossMessage"
+            );
+
+
+    message.style.display =
+        "block";
+
+
+    message.style.animation =
+        "none";
+
+
+    void message.offsetWidth;
+
+
+    message.style.animation =
+        "bossMessageAnimation 2.5s ease-out forwards";
+
+
+    setTimeout(
+        function() {
+
+            spawnBoss();
+
+        },
+        1800
+    );
+
+}
+
+
+/* SPAWN NORMAL ZOMBIE */
+
+function spawnZombie() {
+
+
+    if (
+        !gameRunning
+    ) {
+
+        return;
+
+    }
+
+
+    const zombie =
+        document
+            .createElement(
+                "div"
+            );
+
+
+    zombie.className =
+        "zombie";
+
+
+    zombie.innerHTML = `
+
+        <div class="zombieHead"></div>
+
+        <div class="zombieBody"></div>
+
+        <div class="zombieArm left"></div>
+
+        <div class="zombieArm right"></div>
+
+        <div class="zombieHealth">
+
+            <div class="zombieHealthInner"></div>
+
+        </div>
+
+    `;
+
+
+    positionAtEdge(
+        zombie
+    );
+
+
+    zombie.dataset.health =
+        zombieHealth;
+
+
+    zombie.dataset.maxHealth =
+        zombieHealth;
+
+
+    zombie.dataset.attacking =
+        "false";
+
+
+    document
+        .getElementById(
+            "game"
+        )
+        .appendChild(
+            zombie
+        );
+
+
+    moveZombie(
+        zombie
+    );
+
+}
+
+
+/* SPAWN BOSS */
+
+function spawnBoss() {
+
+
+    if (
+        !gameRunning
+    ) {
+
+        return;
+
+    }
+
+
+    const boss =
+        document
+            .createElement(
+                "div"
+            );
+
+
+    boss.className =
+        "zombie boss";
+
+
+    boss.innerHTML = `
+
+        <div class="zombieHead"></div>
+
+        <div class="zombieBody"></div>
+
+        <div class="zombieArm left"></div>
+
+        <div class="zombieArm right"></div>
+
+        <div class="zombieHealth">
+
+            <div class="zombieHealthInner"></div>
+
+        </div>
+
+    `;
+
+
+    positionAtEdge(
+        boss
+    );
+
+
+    boss.dataset.health =
+        1000;
+
+
+    boss.dataset.maxHealth =
+        1000;
+
+
+    boss.dataset.attacking =
+        "false";
+
+
+    document
+        .getElementById(
+            "game"
+        )
+        .appendChild(
+            boss
+        );
+
+
+    moveBoss(
+        boss
+    );
+
+}
+
+
+/* EDGE POSITIONING */
+
+function positionAtEdge(
+    zombie
+) {
+
+
+    const width =
+        window.innerWidth;
+
+
+    const height =
+        window.innerHeight;
+
+
+    const side =
+        Math.floor(
+            Math.random()
+            *
+            4
+        );
+
+
+    let x;
+
+
+    let y;
+
+
+    if (
+        side
+        ===
+        0
+    ) {
+
+
+        x =
+            -220;
+
+
+        y =
+            Math.random()
+            *
+            (
+                height
+                -
+                250
+            )
+            +
+            100;
+
+    }
+
+
+    else if (
+        side
+        ===
+        1
+    ) {
+
+
+        x =
+            width
+            +
+            80;
+
+
+        y =
+            Math.random()
+            *
+            (
+                height
+                -
+                250
+            )
+            +
+            100;
+
+    }
+
+
+    else if (
+        side
+        ===
+        2
+    ) {
+
+
+        x =
+            Math.random()
+            *
+            width;
+
+
+        y =
+            -300;
+
+    }
+
+
+    else {
+
+
+        x =
+            Math.random()
+            *
+            width;
+
+
+        y =
+            height
+            +
+            80;
+
+    }
+
+
+    zombie.style.left =
+        x
+        +
+        "px";
+
+
+    zombie.style.top =
+        y
+        +
+        "px";
+
+}
+
+
+/* MOVE NORMAL ZOMBIE */
+
+function moveZombie(
+    zombie
+) {
+
+
+    const interval =
+        setInterval(
+            function() {
+
+
+                if (
+                    !gameRunning
+                    ||
+                    !document.body.contains(
+                        zombie
+                    )
+                ) {
+
+
+                    clearInterval(
+                        interval
+                    );
+
+
+                    return;
+
+                }
+
+
+                if (
+                    zombie.dataset.attacking
+                    ===
+                    "true"
+                ) {
+
+
+                    return;
+
+                }
+
+
+                const zombieRect =
+                    zombie
+                        .getBoundingClientRect();
+
+
+                const lighthouse =
+                    document
+                        .getElementById(
+                            "lighthouse"
+                        )
+                        .getBoundingClientRect();
+
+
+                const zombieX =
+                    zombieRect.left
+                    +
+                    zombieRect.width
+                    /
+                    2;
+
+
+                const zombieY =
+                    zombieRect.top
+                    +
+                    zombieRect.height
+                    /
+                    2;
+
+
+                const lighthouseX =
+                    lighthouse.left
+                    +
+                    lighthouse.width
+                    /
+                    2;
+
+
+                const lighthouseY =
+                    lighthouse.top
+                    +
+                    lighthouse.height
+                    /
+                    2;
+
+
+                const dx =
+                    lighthouseX
+                    -
+                    zombieX;
+
+
+                const dy =
+                    lighthouseY
+                    -
+                    zombieY;
+
+
+                const distance =
+                    Math.sqrt(
+                        dx
+                        *
+                        dx
+                        +
+                        dy
+                        *
+                        dy
+                    );
+
+
+                if (
+                    distance
+                    <
+                    130
+                ) {
+
+
+                    zombie.dataset.attacking =
+                        "true";
+
+
+                    zombie.classList.add(
+                        "attacking"
+                    );
+
+
+                    attackLighthouse(
+                        zombie,
+                        false
+                    );
+
+
+                    clearInterval(
+                        interval
+                    );
+
+
+                    return;
+
+                }
+
+
+                zombie.style.left =
+                    parseFloat(
+                        zombie.style.left
+                    )
+                    +
+                    (
+                        dx
+                        /
+                        distance
+                        *
+                        zombieSpeed
+                    )
+                    +
+                    "px";
+
+
+                zombie.style.top =
+                    parseFloat(
+                        zombie.style.top
+                    )
+                    +
+                    (
+                        dy
+                        /
+                        distance
+                        *
+                        zombieSpeed
+                    )
+                    +
+                    "px";
+
+
+            },
+            20
+        );
+
+}
+
+
+/* MOVE BOSS */
+
+function moveBoss(
+    boss
+) {
+
+
+    const interval =
+        setInterval(
+            function() {
+
+
+                if (
+                    !gameRunning
+                    ||
+                    !document.body.contains(
+                        boss
+                    )
+                ) {
+
+
+                    clearInterval(
+                        interval
+                    );
+
+
+                    return;
+
+                }
+
+
+                if (
+                    boss.dataset.attacking
+                    ===
+                    "true"
+                ) {
+
+
+                    return;
+
+                }
+
+
+                const bossRect =
+                    boss
+                        .getBoundingClientRect();
+
+
+                const lighthouse =
+                    document
+                        .getElementById(
+                            "lighthouse"
+                        )
+                        .getBoundingClientRect();
+
+
+                const bossX =
+                    bossRect.left
+                    +
+                    bossRect.width
+                    /
+                    2;
+
+
+                const bossY =
+                    bossRect.top
+                    +
+                    bossRect.height
+                    /
+                    2;
+
+
+                const lighthouseX =
+                    lighthouse.left
+                    +
+                    lighthouse.width
+                    /
+                    2;
+
+
+                const lighthouseY =
+                    lighthouse.top
+                    +
+                    lighthouse.height
+                    /
+                    2;
+
+
+                const dx =
+                    lighthouseX
+                    -
+                    bossX;
+
+
+                const dy =
+                    lighthouseY
+                    -
+                    bossY;
+
+
+                const distance =
+                    Math.sqrt(
+                        dx
+                        *
+                        dx
+                        +
+                        dy
+                        *
+                        dy
+                    );
+
+
+                if (
+                    distance
+                    <
+                    170
+                ) {
+
+
+                    boss.dataset.attacking =
+                        "true";
+
+
+                    boss.classList.add(
+                        "attacking"
+                    );
+
+
+                    attackLighthouse(
+                        boss,
+                        true
+                    );
+
+
+                    clearInterval(
+                        interval
+                    );
+
+
+                    return;
+
+                }
+
+
+                boss.style.left =
+                    parseFloat(
+                        boss.style.left
+                    )
+                    +
+                    (
+                        dx
+                        /
+                        distance
+                        *
+                        zombieSpeed
+                    )
+                    +
+                    "px";
+
+
+                boss.style.top =
+                    parseFloat(
+                        boss.style.top
+                    )
+                    +
+                    (
+                        dy
+                        /
+                        distance
+                        *
+                        zombieSpeed
+                    )
+                    +
+                    "px";
+
+
+            },
+            20
+        );
+
+}
+
+
+/* ATTACK LIGHTHOUSE */
+
+function attackLighthouse(
+    zombie,
+    isBoss
+) {
+
+
+    const attackInterval =
+        setInterval(
+            function() {
+
+
+                if (
+                    !gameRunning
+                    ||
+                    !document.body.contains(
+                        zombie
+                    )
+                ) {
+
+
+                    clearInterval(
+                        attackInterval
+                    );
+
+
+                    return;
+
+                }
+
+
+                if (
+                    isBoss
+                ) {
+
+
+                    lighthouseHealth -=
+                        15;
+
+
+                }
+
+
+                else {
+
+
+                    lighthouseHealth -=
+                        5;
+
+
+                }
+
+
+                const flash =
+                    document
+                        .getElementById(
+                            "damageFlash"
+                        );
+
+
+                flash.style.opacity =
+                    1;
+
+
+                setTimeout(
+                    function() {
+
+
+                        flash.style.opacity =
+                            0;
+
+
+                    },
+                    150
+                );
+
+
+                updateHUD();
+
+
+                if (
+                    lighthouseHealth
+                    <=
+                    0
+                ) {
+
+
+                    clearInterval(
+                        attackInterval
+                    );
+
+
+                    endGame();
+
+                }
+
+
+            },
+            isBoss
+            ?
+            600
+            :
+            800
+        );
+
+}
+
+
+/* NORMAL SHOOTING */
+
+document
+    .getElementById(
+        "game"
+    )
+    .addEventListener(
+        "click",
+        function(event) {
+
+
+            if (
+                !gameRunning
+            ) {
+
+
+                return;
+
+            }
+
+
+            if (
+                event.target.id
+                ===
+                "burstButton"
+            ) {
+
+
+                return;
+
+            }
+
+
+            playGunshot();
+
+
+            createMuzzleFlash(
+                event.clientX,
+                event.clientY
+            );
+
+
+            damageZombieAt(
+                event.clientX,
+                event.clientY
+            );
+
+        }
+    );
+
+
+/* BURST AIM */
+
+function shootAtAim() {
+
+
+    if (
+        !gameRunning
+    ) {
+
+
+        return;
+
+    }
+
+
+    playGunshot();
+
+
+    createMuzzleFlash(
+        aimX,
+        aimY
+    );
+
+
+    damageZombieAt(
+        aimX,
+        aimY
+    );
+
+}
+
+
+/* DAMAGE ZOMBIE */
+
+function damageZombieAt(
+    x,
+    y
+) {
+
+
+    const zombies =
+        document
+            .querySelectorAll(
+                ".zombie"
+            );
+
+
+    let target =
+        null;
+
+
+    let closest =
+        Infinity;
+
+
+    zombies.forEach(
+        function(
+            zombie
+        ) {
+
+
+            const rect =
+                zombie
+                    .getBoundingClientRect();
+
+
+            const zombieX =
+                rect.left
+                +
+                rect.width
+                /
+                2;
+
+
+            const zombieY =
+                rect.top
+                +
+                rect.height
+                /
+                2;
+
+
+            const dx =
+                x
+                -
+                zombieX;
+
+
+            const dy =
+                y
+                -
+                zombieY;
+
+
+            const distance =
+                Math.sqrt(
+                    dx
+                    *
+                    dx
+                    +
+                    dy
+                    *
+                    dy
+                );
+
+
+            const hitRadius =
+                zombie.classList.contains(
+                    "boss"
+                )
+                ?
+                150
+                :
+                100;
+
+
+            if (
+                distance
+                <
+                closest
+                &&
+                distance
+                <
+                hitRadius
+            ) {
+
+
+                closest =
+                    distance;
+
+
+                target =
+                    zombie;
+
+            }
+
+        }
+    );
+
+
+    if (
+        !target
+    ) {
+
+
+        return;
+
+    }
+
+
+    target.dataset.health -=
+        50;
+
+
+    const healthPercent =
+        (
+            target.dataset.health
+            /
+            target.dataset.maxHealth
+        )
+        *
+        100;
+
+
+    target
+        .querySelector(
+            ".zombieHealthInner"
+        )
+        .style.width =
+        healthPercent
+        +
+        "%";
+
+
+    if (
+        target.dataset.health
+        <=
+        0
+    ) {
+
+
+        const wasBoss =
+            target.classList.contains(
+                "boss"
+            );
+
+
+        target.remove();
+
+
+        zombiesLeft--;
+
+
+        if (
+            wasBoss
+        ) {
+
+
+            bossAlive =
+                false;
+
+
+            score +=
+                1000;
+
+        }
+
+
+        else {
+
+
+            score +=
+                100;
+
+        }
+
+
+        updateHUD();
+
+
+        if (
+            zombiesLeft
+            <=
+            0
+        ) {
+
+
+            wave++;
+
+
+            setTimeout(
+                startWave,
+                1500
+            );
+
+        }
+
+    }
+
+}
+
+
+/* ACTIVATE BURST */
+
+function activateBurst() {
+
+
+    if (
+        !gameRunning
+        ||
+        burstActive
+        ||
+        burstCooldown
+    ) {
+
+
+        return;
+
+    }
+
+
+    burstActive =
+        true;
+
+
+    burstTimeLeft =
+        8;
+
+
+    const button =
+        document
+            .getElementById(
+                "burstButton"
+            );
+
+
+    button.disabled =
+        true;
+
+
+    button.textContent =
+        "🔥 BURST: 8s";
+
+
+    burstInterval =
+        setInterval(
+            function() {
+
+
+                if (
+                    !gameRunning
+                ) {
+
+
+                    stopBurst();
+
+
+                    return;
+
+                }
+
+
+                shootAtAim();
+
+
+            },
+            100
+        );
+
+
+    const burstTimer =
+        setInterval(
+            function() {
+
+
+                burstTimeLeft--;
+
+
+                button.textContent =
+                    "🔥 BURST: "
+                    +
+                    burstTimeLeft
+                    +
+                    "s";
+
+
+                if (
+                    burstTimeLeft
+                    <=
+                    0
+                ) {
+
+
+                    clearInterval(
+                        burstTimer
+                    );
+
+
+                    stopBurst();
+
+                }
+
+            },
+            1000
+        );
+
+}
+
+
+/* STOP BURST */
+
+function stopBurst() {
+
+
+    burstActive =
+        false;
+
+
+    clearInterval(
+        burstInterval
+    );
+
+
+    burstInterval =
+        null;
+
+
+    burstCooldown =
+        true;
+
+
+    burstCooldownTime =
+        20;
+
+
+    const button =
+        document
+            .getElementById(
+                "burstButton"
+            );
+
+
+    button.disabled =
+        true;
+
+
+    button.textContent =
+        "⏳ RECHARGING: 20s";
+
+
+    const cooldownTimer =
+        setInterval(
+            function() {
+
+
+                burstCooldownTime--;
+
+
+                button.textContent =
+                    "⏳ RECHARGING: "
+                    +
+                    burstCooldownTime
+                    +
+                    "s";
+
+
+                if (
+                    burstCooldownTime
+                    <=
+                    0
+                ) {
+
+
+                    clearInterval(
+                        cooldownTimer
+                    );
+
+
+                    burstCooldown =
+                        false;
+
+
+                    button.disabled =
+                        false;
+
+
+                    button.textContent =
+                        "🔥 BURST FIRE";
+
+                }
+
+            },
+            1000
+        );
+
+}
+
+
+/* HUD */
+
+function updateHUD() {
+
+
+    document
+        .getElementById(
+            "health"
+        )
+        .textContent =
+        Math.max(
+            0,
+            lighthouseHealth
+        );
+
+
+    document
+        .getElementById(
+            "score"
+        )
+        .textContent =
+        score;
+
+
+    document
+        .getElementById(
+            "wave"
+        )
+        .textContent =
+        wave;
+
+
+    document
+        .getElementById(
+            "zombiesLeft"
+        )
+        .textContent =
+        Math.max(
+            0,
+            zombiesLeft
+        );
+
+
+    document
+        .getElementById(
+            "lighthouseHealthBar"
+        )
+        .style.width =
+        Math.max(
+            0,
+            lighthouseHealth
+        )
+        +
+        "%";
+
+}
+
+
+/* GAME OVER */
+
+function endGame() {
+
+
+    gameRunning =
+        false;
+
+
+    clearInterval(
+        burstInterval
+    );
+
+
+    burstInterval =
+        null;
+
+
+    document
+        .querySelectorAll(
+            ".zombie"
+        )
+        .forEach(
+            zombie =>
+                zombie.remove()
+        );
+
+
+    document
+        .getElementById(
+            "finalScore"
+        )
+        .textContent =
+        score;
+
+
+    document
+        .getElementById(
+            "gameOverScreen"
+        )
+        .style.display =
+        "flex";
+
+}
+
+</script>
+
+</body>
+
+</html>
